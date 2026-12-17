@@ -8,7 +8,7 @@ import { useSearchParams } from "next/navigation";
 import { api, type ApiCharge, type ApiMandate, type ApiPlan } from "@/lib/api";
 import { chainMandate } from "@/lib/chain";
 import { config } from "@/lib/config";
-import { mandateStatus, type Plan } from "@/lib/payflow-core";
+import { mandateIsPastDue, mandatePastDueUntil, mandateStatus, type Plan } from "@/lib/payflow-core";
 // The SDK-backed contract module loads on demand, so the Stellar SDK
 // stays out of this route's first-load bundle.
 import { payflow } from "@/lib/lazy-payflow";
@@ -27,6 +27,8 @@ import {
   TimeAgo,
   TxLink,
 } from "@/components/ui";
+import { GracePeriodBadge } from "@/components/GracePeriodBadge";
+import { InfoTip } from "@/components/Tooltip";
 import dynamic from "next/dynamic";
 import { confirmTitle } from "@/lib/confirm-title";
 
@@ -241,10 +243,11 @@ function MandateDetailsInner() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-semibold tracking-tight">{tr("Mandate #")}{mandate.id}
             </h1>
             <Badge status={status} />
+            {mandateIsPastDue(mandate) && <GracePeriodBadge until={mandatePastDueUntil(mandate)} />}
           </div>
           <p className="mt-1 text-sm text-muted">
             {plan?.name ? (
@@ -280,7 +283,18 @@ function MandateDetailsInner() {
         <Stat
           label={tr("Charges made")}
           value={`${mandate.charges_made} / ${mandate.max_charges > 0 ? mandate.max_charges : "∞"}`}
-          hint={mandate.max_charges > 0 ?tr("{0} left", { "0": mandate.max_charges - mandate.charges_made }) :tr("open-ended")}
+          hint={
+            mandate.max_charges > 0 ? (
+              <span className="inline-flex items-center gap-1">
+                {tr("{0} left", { "0": mandate.max_charges - mandate.charges_made })}
+                <InfoTip label={tr("About the charge cap")}>
+                  {tr("The mandate ends by itself after this many charges: {0}.", { "0": formatNumber(mandate.max_charges) })}
+                </InfoTip>
+              </span>
+            ) : (
+              tr("open-ended")
+            )
+          }
         />
         <Stat
           label={tr("Next charge")}
@@ -290,7 +304,12 @@ function MandateDetailsInner() {
         <Stat
           label={tr("Protocol fee")}
           value={`${mandate.fee_bps / 100}%`}
-          hint={<Money amount={feeAmount} meta={tokenMeta} digits={4} />}
+          hint={
+            <span className="inline-flex items-center gap-1">
+              <Money amount={feeAmount} meta={tokenMeta} digits={4} />
+              <InfoTip label={tr("About the protocol fee")}>{tr("The protocol fee comes out of the merchant's payout. It is never added to what the subscriber pays.")}</InfoTip>
+            </span>
+          }
         />
       </div>
 

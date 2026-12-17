@@ -183,6 +183,55 @@ describe("Mandate details page (/mandates/?id=N) (#10)", () => {
     expect(document.activeElement).toBe(region);
   });
 
+  it("explains the charge cap and the protocol fee next to their values (#385)", async () => {
+    apiMock.mandate.mockResolvedValue(mockMandate());
+    apiMock.charges.mockResolvedValue({ charges: [] });
+    payflowMock.getPlan.mockResolvedValue(null);
+    render(<MandatesPage />);
+
+    const cap = await screen.findByRole("button", { name: "About the charge cap" });
+    fireEvent.click(cap);
+    expect(screen.getByRole("tooltip").textContent).toBe(
+      "The mandate ends by itself after this many charges: 12.",
+    );
+    fireEvent.click(cap);
+    fireEvent.click(screen.getByRole("button", { name: "About the protocol fee" }));
+    expect(screen.getByRole("tooltip").textContent).toContain("merchant's payout");
+  });
+
+  it("offers no cap help on an open-ended mandate (#385)", async () => {
+    apiMock.mandate.mockResolvedValue(mockMandate({ max_charges: 0 }));
+    apiMock.charges.mockResolvedValue({ charges: [] });
+    payflowMock.getPlan.mockResolvedValue(null);
+    render(<MandatesPage />);
+    expect(await screen.findByText("open-ended")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "About the charge cap" })).toBeNull();
+  });
+
+  it("badges a past-due mandate with its grace period (#392)", async () => {
+    const until = Math.floor(Date.now() / 1000) + 3 * 86_400 + 60;
+    apiMock.mandate.mockResolvedValue(mockMandate({ status: "PastDue", past_due_until: until }));
+    apiMock.charges.mockResolvedValue({ charges: [] });
+    payflowMock.getPlan.mockResolvedValue(null);
+    const { container } = render(<MandatesPage />);
+    await screen.findByText("Mandate #1");
+    const badge = container.querySelector("[data-grace]");
+    expect(badge?.getAttribute("data-grace")).toBe("open");
+    expect(badge?.textContent).toContain("Grace period ends in 3 days");
+  });
+
+  it.each([
+    ["is not past due", { status: "Active", past_due_until: 1_900_000_000 }],
+    ["does not report when the grace period ends", { status: "PastDue" }],
+  ])("shows no grace badge when the mandate %s (#392)", async (_case, overrides) => {
+    apiMock.mandate.mockResolvedValue(mockMandate(overrides));
+    apiMock.charges.mockResolvedValue({ charges: [] });
+    payflowMock.getPlan.mockResolvedValue(null);
+    const { container } = render(<MandatesPage />);
+    await screen.findByText("Mandate #1");
+    expect(container.querySelector("[data-grace]")).toBeNull();
+  });
+
   it("pages API-backed charge history with a zero-based offset", async () => {
     apiMock.mandate.mockResolvedValue(mockMandate());
     apiMock.charges.mockResolvedValue({

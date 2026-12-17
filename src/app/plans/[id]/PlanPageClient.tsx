@@ -16,8 +16,9 @@ import { payflow } from "@/lib/lazy-payflow";
 import { useWallet } from "@/lib/wallet";
 
 import { AddressDisplay } from "@/components/AddressDisplay";
-import { AddressLink, Badge, Empty, Notice, Panel, SkeletonPlanDetail, TxLink } from "@/components/ui";
+import { AddressLink, Badge, Empty, Notice, Panel, SkeletonPlanDetail, TimeAgo, TxLink } from "@/components/ui";
 import { Money } from "@/components/Money";
+import { InfoTip } from "@/components/Tooltip";
 import { cursorPage, TABLE_PAGE_SIZE } from "@/lib/pagination";
 import { metaFor, useTokenMetas } from "@/lib/token";
 
@@ -34,7 +35,7 @@ interface PlanPageClientProps {
 }
 
 export function PlanPageClient({ planId }: PlanPageClientProps) {
-  const { t: tr, formatPeriod, formatDate, formatFeeBps, translateMessage, formatTokenValue, trialBadge } = useI18n();
+  const { t: tr, formatPeriod, formatFeeBps, translateMessage, formatTokenValue, trialBadge } = useI18n();
   const { address, networkMismatch, signXdr } = useWallet();
   const wanted = Number(planId);
   const [plan, setPlan] = useState<ApiPlan | null>(null);
@@ -251,7 +252,7 @@ export function PlanPageClient({ planId }: PlanPageClientProps) {
           {plan.available_until !== undefined && plan.available_until > 0 && (
             <div>
               <span className="label">{tr("Available until")}</span>
-              <div className="text-sm text-muted">{formatDate(plan.available_until)}</div>
+              <div className="text-sm text-muted"><TimeAgo value={plan.available_until} /></div>
             </div>
           )}
           {trialBadge(plan) && (
@@ -261,7 +262,10 @@ export function PlanPageClient({ planId }: PlanPageClientProps) {
             </div>
           )}
           <div>
-            <span className="label">{tr("Protocol fee")}</span>
+            <div className="flex items-center gap-1">
+              <span className="label">{tr("Protocol fee")}</span>
+              <InfoTip label={tr("About the protocol fee")}>{tr("The protocol fee comes out of the merchant's payout. It is never added to what the subscriber pays.")}</InfoTip>
+            </div>
             <div className="text-sm text-muted">
               {feeBps === null ? (feeUnavailable ? tr("Unavailable") : tr("Checking…")) : formatFeeBps(feeBps)}
             </div>
