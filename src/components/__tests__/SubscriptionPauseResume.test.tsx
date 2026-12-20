@@ -1,5 +1,6 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
 import { SubscriptionPauseResume } from '../SubscriptionPauseResume';
 
 describe('SubscriptionPauseResume', () => {
@@ -18,7 +19,7 @@ describe('SubscriptionPauseResume', () => {
   });
 
   it('renders active subscription and triggers pause', async () => {
-    const onPause = jest.fn().mockResolvedValue(undefined);
+    const onPause = vi.fn().mockResolvedValue(undefined);
     render(
       <SubscriptionPauseResume
         mandateId="1"
@@ -39,7 +40,7 @@ describe('SubscriptionPauseResume', () => {
   });
 
   it('renders paused subscription and triggers resume if supported', async () => {
-    const onResume = jest.fn().mockResolvedValue(undefined);
+    const onResume = vi.fn().mockResolvedValue(undefined);
     render(
       <SubscriptionPauseResume
         mandateId="2"
