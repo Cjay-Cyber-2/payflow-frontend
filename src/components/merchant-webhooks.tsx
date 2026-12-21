@@ -105,14 +105,14 @@ export function MerchantWebhooks({ merchantAddress }: MerchantWebhooksProps) {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white shadow rounded-lg p-6">
-        <h3 className="text-lg font-medium text-gray-900 mb-4">Add Webhook Endpoint</h3>
-        {error && <div className="mb-4 p-3 bg-red-50 text-red-700 text-sm rounded">{error}</div>}
-        {successMessage && <div className="mb-4 p-3 bg-green-50 text-green-700 text-sm rounded">{successMessage}</div>}
+      <div className="bg-panel shadow rounded-lg p-6 border border-edge text-fg">
+        <h3 className="text-lg font-medium text-fg mb-4">Add Webhook Endpoint</h3>
+        {error && <div className="mb-4 p-3 bg-danger/10 text-danger text-sm rounded">{error}</div>}
+        {successMessage && <div className="mb-4 p-3 bg-accent/10 text-accent text-sm rounded">{successMessage}</div>}
 
         <form onSubmit={handleAdd} className="space-y-4">
           <div>
-            <label htmlFor="webhook-url" className="block text-sm font-medium text-gray-700">Endpoint URL</label>
+            <label htmlFor="webhook-url" className="block text-sm font-medium text-muted">Endpoint URL</label>
             <input
               id="webhook-url"
               type="url"
@@ -120,20 +120,20 @@ export function MerchantWebhooks({ merchantAddress }: MerchantWebhooksProps) {
               placeholder="https://example.com/webhook"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
-              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 text-sm"
+              className="mt-1 block w-full border border-edge rounded-md shadow-sm p-2 text-sm bg-panel text-fg"
             />
           </div>
 
           <div>
-            <span className="block text-sm font-medium text-gray-700 mb-2">Event Types (Multi-select)</span>
+            <span className="block text-sm font-medium text-muted mb-2">Event Types (Multi-select)</span>
             <div className="space-y-2">
               {AVAILABLE_EVENTS.map((ev) => (
-                <label key={ev} className="flex items-center space-x-2 text-sm text-gray-700">
+                <label key={ev} className="flex items-center space-x-2 text-sm text-fg">
                   <input
                     type="checkbox"
                     checked={selectedEvents.includes(ev)}
                     onChange={() => toggleEvent(ev)}
-                    className="h-4 w-4 text-indigo-600 border-gray-300 rounded"
+                    className="h-4 w-4 text-accent border-edge rounded"
                   />
                   <span>{ev}</span>
                 </label>
@@ -142,61 +142,61 @@ export function MerchantWebhooks({ merchantAddress }: MerchantWebhooksProps) {
           </div>
 
           <div>
-            <label htmlFor="signing-secret" className="block text-sm font-medium text-gray-700">Signing Secret</label>
+            <label htmlFor="signing-secret" className="block text-sm font-medium text-muted">Signing Secret</label>
             <div className="mt-1 flex rounded-md shadow-sm">
               <input
                 id="signing-secret"
                 type="text"
                 readOnly
                 value={secret}
-                className="flex-1 border border-gray-300 rounded-l-md bg-gray-50 p-2 text-sm font-mono"
+                className="flex-1 border border-edge rounded-l-md bg-panel text-muted p-2 text-sm font-mono"
               />
               <button
                 type="button"
                 onClick={copySecret}
-                className="inline-flex items-center px-4 py-2 border border-l-0 border-gray-300 text-sm font-medium rounded-r-md text-gray-700 bg-gray-50 hover:bg-gray-100"
+                className="inline-flex items-center px-4 py-2 border border-l-0 border-edge text-sm font-medium rounded-r-md text-fg bg-panel hover:opacity-80"
               >
                 {copied ? "Copied!" : "Copy"}
               </button>
             </div>
-            <p className="mt-1 text-xs text-gray-500">Auto-generated signing secret for verification.</p>
+            <p className="mt-1 text-xs text-muted">Auto-generated signing secret for verification.</p>
           </div>
 
           <button
             type="submit"
-            className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
+            className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-accent hover:opacity-90"
           >
             Add Endpoint
           </button>
         </form>
       </div>
 
-      <div className="bg-white shadow rounded-lg p-6">
-        <h3 className="text-lg font-medium text-gray-900 mb-4">Configured Endpoints</h3>
+      <div className="bg-panel shadow rounded-lg p-6 border border-edge text-fg">
+        <h3 className="text-lg font-medium text-fg mb-4">Configured Endpoints</h3>
         {loading ? (
-          <p className="text-sm text-gray-500">Loading webhooks...</p>
+          <p className="text-sm text-muted">Loading webhooks...</p>
         ) : webhooks.length === 0 ? (
-          <p className="text-sm text-gray-500">No webhook endpoints configured.</p>
+          <p className="text-sm text-muted">No webhook endpoints configured.</p>
         ) : (
-          <ul className="divide-y divide-gray-200">
+          <ul className="divide-y divide-edge">
             {webhooks.map((wh) => (
               <li key={wh.id} className="py-4 flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-900">{wh.url}</p>
-                  <p className="text-xs text-gray-500">Events: {wh.events.join(", ")}</p>
+                  <p className="text-sm font-medium text-fg">{wh.url}</p>
+                  <p className="text-xs text-muted">Events: {wh.events.join(", ")}</p>
                 </div>
                 <div className="flex space-x-2">
                   <button
                     type="button"
                     onClick={() => handleTest(wh.id)}
-                    className="inline-flex items-center px-3 py-1.5 border border-gray-300 shadow-sm text-xs font-medium rounded text-gray-700 bg-white hover:bg-gray-50"
+                    className="inline-flex items-center px-3 py-1.5 border border-edge shadow-sm text-xs font-medium rounded text-fg bg-panel hover:opacity-80"
                   >
-                    Send test event
+                    Test
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDelete(wh.id)}
-                    className="inline-flex items-center px-3 py-1.5 border border-transparent shadow-sm text-xs font-medium rounded text-white bg-red-600 hover:bg-red-700"
+                    className="inline-flex items-center px-3 py-1.5 border border-transparent shadow-sm text-xs font-medium rounded text-white bg-danger hover:opacity-90"
                   >
                     Delete
                   </button>

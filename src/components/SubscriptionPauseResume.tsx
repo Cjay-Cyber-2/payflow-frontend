@@ -44,7 +44,7 @@ export function SubscriptionPauseResume({
 
   if (isLoading) {
     return (
-      <div aria-busy="true" className="p-4 rounded border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400">
+      <div aria-busy="true" className="p-4 rounded border border-edge bg-panel text-muted">
         Loading subscription status...
       </div>
     );
@@ -53,15 +53,15 @@ export function SubscriptionPauseResume({
   const displayError = error || actionError;
 
   return (
-    <div className="p-4 rounded border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100">
+    <div className="p-4 rounded border border-edge bg-panel text-fg">
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-lg font-medium">Subscription #{String(mandateId)}</h3>
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+          <p className="text-sm text-muted">
             Status: <span className="font-semibold capitalize">{status}</span>
           </p>
           {nextChargeDate && (
-            <p className="text-sm text-gray-600 dark:text-gray-400">
+            <p className="text-sm text-muted">
               Next Charge Date: {nextChargeDate}
             </p>
           )}
@@ -74,12 +74,12 @@ export function SubscriptionPauseResume({
                 disabled={submitting}
                 onClick={handleAction}
                 aria-label={`Resume subscription ${String(mandateId)}`}
-                className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="px-4 py-2 bg-accent text-white rounded hover:opacity-90 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-accent"
               >
                 {submitting ? 'Resuming...' : 'Resume Subscription'}
               </button>
             ) : (
-              <span className="text-sm text-gray-500 dark:text-gray-400">Resume not supported</span>
+              <span className="text-sm text-muted">Resume not supported</span>
             )
           ) : (
             <button
@@ -87,7 +87,7 @@ export function SubscriptionPauseResume({
               disabled={submitting}
               onClick={handleAction}
               aria-label={`Pause subscription ${String(mandateId)}`}
-              className="px-4 py-2 bg-yellow-600 text-white rounded hover:bg-yellow-700 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-yellow-500"
+              className="px-4 py-2 bg-warn text-white rounded hover:opacity-90 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-warn"
             >
               {submitting ? 'Pausing...' : 'Pause Subscription'}
             </button>
@@ -95,7 +95,7 @@ export function SubscriptionPauseResume({
         </div>
       </div>
       {displayError && (
-        <div role="alert" className="mt-3 p-2 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 text-sm rounded">
+        <div role="alert" className="mt-3 p-2 bg-danger/10 text-danger text-sm rounded">
           {displayError}
         </div>
       )}
