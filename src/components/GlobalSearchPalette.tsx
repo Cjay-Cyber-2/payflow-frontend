@@ -49,7 +49,7 @@ export function GlobalSearchPalette() {
           try {
             const [plansRes, mandatesRes] = await Promise.all([
               api.plans(),
-              address ? api.mandates(address) : Promise.resolve(null),
+              address ? api.mandate(address) : Promise.resolve(null),
             ]);
             const loadedPlans = plansRes
               ? plansRes.plans
@@ -167,7 +167,8 @@ export function GlobalSearchPalette() {
         </div>
         <div
           id={listId}
-          role="listbox"
+          role="feed"
+          aria-label={tr("Search results")}
           className="max-h-96 overflow-y-auto p-2"
         >
           {loading && (
@@ -183,7 +184,8 @@ export function GlobalSearchPalette() {
                 <div
                   key={item.id}
                   id={`${listId}-${index}`}
-                  role="option"
+                  role="article"
+                  tabIndex={0}
                   aria-selected={active}
                   className={`flex cursor-pointer items-center justify-between rounded-lg px-3 py-2.5 text-sm ${
                     active
@@ -194,6 +196,13 @@ export function GlobalSearchPalette() {
                   onClick={() => {
                     setIsOpen(false);
                     window.location.href = item.href;
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setIsOpen(false);
+                      window.location.href = item.href;
+                    }
                   }}
                 >
                   <div>
