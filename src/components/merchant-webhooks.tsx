@@ -112,8 +112,9 @@ export function MerchantWebhooks({ merchantAddress }: MerchantWebhooksProps) {
 
         <form onSubmit={handleAdd} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700">Endpoint URL</label>
+            <label htmlFor="webhook-url" className="block text-sm font-medium text-gray-700">Endpoint URL</label>
             <input
+              id="webhook-url"
               type="url"
               required
               placeholder="https://example.com/webhook"
@@ -124,7 +125,7 @@ export function MerchantWebhooks({ merchantAddress }: MerchantWebhooksProps) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Event Types (Multi-select)</label>
+            <span className="block text-sm font-medium text-gray-700 mb-2">Event Types (Multi-select)</span>
             <div className="space-y-2">
               {AVAILABLE_EVENTS.map((ev) => (
                 <label key={ev} className="flex items-center space-x-2 text-sm text-gray-700">
@@ -141,9 +142,10 @@ export function MerchantWebhooks({ merchantAddress }: MerchantWebhooksProps) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700">Signing Secret</label>
+            <label htmlFor="signing-secret" className="block text-sm font-medium text-gray-700">Signing Secret</label>
             <div className="mt-1 flex rounded-md shadow-sm">
               <input
+                id="signing-secret"
                 type="text"
                 readOnly
                 value={secret}
