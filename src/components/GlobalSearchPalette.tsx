@@ -49,7 +49,7 @@ export function GlobalSearchPalette() {
           try {
             const [plansRes, mandatesRes] = await Promise.all([
               api.plans(),
-              address ? api.mandate(address) : Promise.resolve(null),
+              address ? api.mandates(address) : Promise.resolve(null),
             ]);
             const loadedPlans = plansRes
               ? plansRes.plans

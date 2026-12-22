@@ -1,5 +1,5 @@
 import React from 'react';
-import { useDarkMode } from '../App';
+import { useDarkMode } from '@/lib/theme';
 
 
 const NEXT: Record<ThemePreference, ThemePreference> = {
@@ -13,7 +13,6 @@ const LABEL: Record<ThemePreference, string> = {
   light: "Light",
   dark: "Dark",
 };
-
 function SunIcon() {
   return (
     <svg
@@ -71,9 +70,9 @@ export function ThemeToggle() {
     <button
       onClick={toggle}
       aria-label="Toggle dark mode"
-      className="p-2 rounded-lg bg-gray-200 dark:bg-gray-800 text-gray-800 dark:text-gray-200 transition-colors"
+      className="p-2 rounded-lg text-fg hover:bg-fg/10 transition-colors"
     >
-      {isDark ? '🌙' : '☀️'}
+      {isDark ? '☀️' : '🌙'}
     </button>
   );
 }
