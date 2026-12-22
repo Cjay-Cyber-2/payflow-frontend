@@ -1,5 +1,5 @@
-import React from 'react';
-import { useDarkMode } from '@/lib/theme';
+import React, { useEffect, useState } from 'react';
+import { storedTheme, saveTheme, resolveTheme, applyTheme, type ThemePreference } from '@/lib/theme';
 
 
 const NEXT: Record<ThemePreference, ThemePreference> = {
@@ -65,14 +65,26 @@ function SystemIcon() {
   );
 }
 export function ThemeToggle() {
-  const { isDark, toggle } = useDarkMode();
+  const [preference, setPreference] = useState<ThemePreference>(() => storedTheme(typeof window !== 'undefined' ? localStorage : null));
+
+  useEffect(() => {
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const resolved = resolveTheme(preference, prefersDark);
+    applyTheme(preference);
+    saveTheme(typeof window !== 'undefined' ? localStorage : null, preference);
+  }, [preference]);
+
+  const nextPref = NEXT[preference];
+
   return (
     <button
-      onClick={toggle}
-      aria-label="Toggle dark mode"
-      className="p-2 rounded-lg text-fg hover:bg-fg/10 transition-colors"
+      onClick={() => setPreference(nextPref)}
+      aria-label={`Theme: ${LABEL[preference]}`}
+      className="p-2 rounded-lg text-fg hover:bg-fg/10 transition-colors flex items-center gap-1.5 text-xs font-medium"
+      title={`Theme: ${LABEL[preference]}`}
     >
-      {isDark ? '☀️' : '🌙'}
+      {preference === 'light' ? <SunIcon /> : preference === 'dark' ? <MoonIcon /> : <SystemIcon />}
+      <span className="hidden sm:inline">{LABEL[preference]}</span>
     </button>
   );
 }
