@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
+
 interface Plan {
   id: string;
   name: string;
@@ -20,8 +21,21 @@ interface CommandPaletteProps {
   mandates?: Mandate[];
   onSelect?: (type: 'plan' | 'mandate', id: string) => void;
 }
+interface ResultItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  type: 'plan' | 'mandate';
+  action: () => void;
+}
 
-export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose, plans = [], mandates = [], onSelect }) => {
+export function CommandPalette({ isOpen, onClose, plans = [], mandates = [], onNavigate }: {
+  isOpen: boolean;
+  onClose: () => void;
+  plans?: any[];
+  mandates?: any[];
+  onNavigate?: (path: string) => void;
+}) {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
 
@@ -31,6 +45,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
         e.preventDefault();
         if (isOpen) {
           onClose();
+        } else {
+          // open logic handled by parent or state
         }
       }
     };
@@ -40,93 +56,54 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
 
   if (!isOpen) return null;
 
-  const filteredPlans = plans.filter((p) =>
-    (p.name || '').toLowerCase().includes(query.toLowerCase())
-  );
-
-  const filteredMandates = mandates.filter((m) => {
-    const planName = m.planName || m.plan?.name || '';
-    const merchant = m.merchant || m.merchantName || '';
-    return (
-      planName.toLowerCase().includes(query.toLowerCase()) ||
-      merchant.toLowerCase().includes(query.toLowerCase())
-    );
-  });
-
-  const results = [
-    ...filteredPlans.map((p) => ({ type: 'plan' as const, id: p.id, title: p.name, subtitle: 'Plan' })),
-    ...filteredMandates.map((m) => ({
-      type: 'mandate' as const,
-      id: m.id,
-      title: m.planName || m.plan?.name || 'Mandate',
-      subtitle: `Merchant: ${m.merchant || m.merchantName || 'Unknown'}`,
+  const results: ResultItem[] = [
+    ...plans.filter(p => (p.name || '').toLowerCase().includes(query.toLowerCase())).map(p => ({
+      id: p.id || p.name,
+      title: p.name || 'Unnamed Plan',
+      subtitle: `Plan • ${p.amount || ''}`,
+      type: 'plan' as const,
+      action: () => onNavigate ? onNavigate(`/plans/${p.id || ''}`) : null
     })),
+    ...mandates.filter(m => 
+      (m.planName || '').toLowerCase().includes(query.toLowerCase()) ||
+      (m.merchant || m.merchantName || '').toLowerCase().includes(query.toLowerCase())
+    ).map(m => ({
+      id: m.id || m.mandateId,
+      title: m.planName || 'Mandate',
+      subtitle: `Mandate • Merchant: ${m.merchant || m.merchantName || 'Unknown'}`,
+      type: 'mandate' as const,
+      action: () => onNavigate ? onNavigate(`/mandates/${m.id || ''}`) : null
+    }))
   ];
 
-  const handleSelect = (index: number) => {
-    const item = results[index];
-    if (!item) return;
-    onClose();
-    if (onSelect) {
-      onSelect(item.type, item.id);
-    } else {
-      window.location.href = `/${item.type === 'plan' ? 'plans' : 'mandates'}/${item.id}`;
-    }
-  };
-
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 bg-black/50 backdrop-blur-sm">
-      <div className="w-full max-w-lg bg-white dark:bg-gray-900 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-800 overflow-hidden">
-        <div className="flex items-center px-4 border-b border-gray-200 dark:border-gray-800">
-          <svg className="w-5 h-5 text-gray-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 bg-black/50 backdrop-blur-sm" onClick={onClose}>
+      <div 
+        className="w-full max-w-lg bg-white dark:bg-gray-900 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-800 overflow-hidden"
+        onClick={e => e.stopPropagation()}
+      >
+        <div className="p-3 border-b border-gray-200 dark:border-gray-800">
           <input
             type="text"
-            className="w-full py-4 bg-transparent text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none text-sm"
-            placeholder="Search plans and mandates... (Esc to close)"
+            placeholder="Search plans and mandates (Cmd/Ctrl+K)..."
             value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setSelectedIndex(0);
-            }}
+            onChange={e => { setQuery(e.target.value); setSelectedIndex(0); }}
             autoFocus
-            onKeyDown={(e) => {
-              if (e.key === 'ArrowDown') {
-                e.preventDefault();
-                setSelectedIndex((prev) => (prev + 1) % Math.max(1, results.length));
-              } else if (e.key === 'ArrowUp') {
-                e.preventDefault();
-                setSelectedIndex((prev) => (prev - 1 + results.length) % Math.max(1, results.length));
-              } else if (e.key === 'Enter') {
-                e.preventDefault();
-                handleSelect(selectedIndex);
-              } else if (e.key === 'Escape') {
-                onClose();
-              }
-            }}
+            className="w-full bg-transparent text-gray-900 dark:text-gray-100 placeholder-gray-400 outline-none px-2"
           />
-          <button onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
         </div>
-        <div className="max-h-96 overflow-y-auto p-2">
+        <div className="max-h-80 overflow-y-auto p-2">
           {results.length === 0 ? (
-            <div className="py-8 text-center text-sm text-gray-500 dark:text-gray-400">No results found.</div>
+            <div className="py-6 text-center text-sm text-gray-500 dark:text-gray-400">No results found.</div>
           ) : (
             results.map((item, idx) => (
               <div
-                key={`${item.type}-${item.id}`}
-                onClick={() => handleSelect(idx)}
-                className={`flex items-center px-3 py-2.5 rounded-lg cursor-pointer ${
-                  idx === selectedIndex
-                    ? 'bg-primary-50 dark:bg-gray-800 text-primary-900 dark:text-white'
-                    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'
-                }`}
+                key={item.id + idx}
+                onClick={item.action}
+                className={`p-2 rounded-lg cursor-pointer flex flex-col ${idx === selectedIndex ? 'bg-primary/10 text-primary' : 'hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-800 dark:text-gray-200'}`}
               >
-                <span className="mr-3 text-base">{item.type === 'plan' ? '📄' : '🛡️'}</span>
-                <div className="flex-1">
-                  <div className="text-sm font-medium">{item.title}</div>
-                  <div className="text-xs text-gray-400">{item.subtitle}</div>
-                </div>
+                <span className="font-medium text-sm">{item.title}</span>
+                <span className="text-xs text-gray-500 dark:text-gray-400">{item.subtitle}</span>
               </div>
             ))
           )}
@@ -134,4 +111,4 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
       </div>
     </div>
   );
-};
+}

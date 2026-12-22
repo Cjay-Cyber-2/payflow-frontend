@@ -1,14 +1,6 @@
-"use client";
+import React from 'react';
+import { useDarkMode } from '../App';
 
-import { useI18n } from "@/i18n/provider";
-
-import { useEffect, useState } from "react";
-import {
-  applyTheme,
-  saveTheme,
-  storedTheme,
-  type ThemePreference,
-} from "@/lib/theme";
 
 const NEXT: Record<ThemePreference, ThemePreference> = {
   system: "light",
@@ -73,48 +65,15 @@ function SystemIcon() {
     </svg>
   );
 }
-
-/**
- * Cycles System → Light → Dark.
- *
- * A single compact button keeps the header usable at 375px. The accessible
- * name states the current choice and what activating it will do, so the
- * control is understandable without seeing the icon.
- */
 export function ThemeToggle() {
-  const { t: tr } = useI18n();
-  // The static export is prerendered without localStorage. Start on the same
-  // value the server rendered, then adopt the saved choice after mount; the
-  // inline script has already painted the right colours by then.
-  const [theme, setTheme] = useState<ThemePreference>("system");
-
-  useEffect(() => {
-    try { setTheme(storedTheme(window.localStorage)); } catch { /* Storage is optional. */ }
-  }, []);
-
-  function choose(next: ThemePreference) {
-    setTheme(next);
-    applyTheme(next);
-    try { saveTheme(window.localStorage, next); } catch { /* In-memory theme still works. */ }
-  }
-
-  const next = NEXT[theme];
-
+  const { isDark, toggle } = useDarkMode();
   return (
     <button
-      type="button"
-      onClick={() => choose(next)}
-      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-edge text-muted transition hover:border-muted hover:bg-fg/5 hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      aria-label={tr("Colour theme: {0}. Switch to {1}.", { "0": tr(LABEL[theme]), "1": tr(LABEL[next]) })}
-      title={tr("Colour theme: {0} — switch to {1}", { "0": tr(LABEL[theme]), "1": tr(LABEL[next]) })}
+      onClick={toggle}
+      aria-label="Toggle dark mode"
+      className="p-2 rounded-lg bg-gray-200 dark:bg-gray-800 text-gray-800 dark:text-gray-200 transition-colors"
     >
-      {theme === "light" ? (
-        <SunIcon />
-      ) : theme === "dark" ? (
-        <MoonIcon />
-      ) : (
-        <SystemIcon />
-      )}
+      {isDark ? '🌙' : '☀️'}
     </button>
   );
 }
